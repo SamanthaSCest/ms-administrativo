@@ -4,6 +4,7 @@ import br.edu.imepac.clinicalapi.administrativo.entities.Permissao;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Profile;
 import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
@@ -109,8 +110,10 @@ public class SecurityConfig {
      * Chaves públicas buscadas no endereço configurado (interno no docker-compose), mas o emissor validado é o
      * público ({@code keycloak.issuer}): o Keycloak assina cada token com o mesmo iss (KC_HOSTNAME).
      * O JWKS só é baixado na primeira requisição autenticada (o serviço sobe mesmo com o Keycloak fora do ar).
+     * No perfil "mock" quem decodifica é o {@code mock.MockSegurancaConfig} (sem Keycloak).
      */
     @Bean
+    @Profile("!mock")
     public JwtDecoder jwtDecoder(KeycloakProperties keycloak) {
         NimbusJwtDecoder decoder = NimbusJwtDecoder.withJwkSetUri(keycloak.jwkSetUri()).build();
         decoder.setJwtValidator(JwtValidators.createDefaultWithIssuer(keycloak.issuer()));

@@ -1,0 +1,42 @@
+# Perfil "mock": roda o serviço sozinho, sem PostgreSQL, Keycloak nem RabbitMQ.
+#   ./mvnw spring-boot:run -Dspring-boot.run.profiles=mock
+# - Banco: H2 em memória (modo PostgreSQL), criado pelo Flyway a cada subida + dados de exemplo (db/mock).
+#   Os dados voltam ao estado inicial sempre que o serviço reinicia.
+# - Keycloak: usuário simulado (mock/MockSegurancaConfig) e usuários em memória (mock/IdentidadeMock).
+# - RabbitMQ: os eventos da outbox só aparecem no log (mock/PublicadorOutboxMock).
+spring:
+  datasource:
+    url: jdbc:h2:mem:administrativo_mock;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DEFAULT_NULL_ORDERING=HIGH;DB_CLOSE_DELAY=-1
+    username: sa
+    password: ""
+    driver-class-name: org.h2.Driver
+  flyway:
+    # Migrations normais + a carga de dados de exemplo
+    locations: classpath:db/migration,classpath:db/mock
+  h2:
+    console:
+      enabled: true          # http://localhost:8081/h2-console (JDBC URL acima, usuário sa, senha vazia)
+      path: /h2-console
+  autoconfigure:
+    exclude: org.springframework.boot.autoconfigure.amqp.RabbitAutoConfiguration
+  # Só para não exigir RABBITMQ_USER/RABBITMQ_PASSWORD (o RabbitMQ não é usado neste perfil)
+  rabbitmq:
+    username: mock
+    password: mock
+
+management:
+  health:
+    rabbit:
+      enabled: false
+
+keycloak:
+  client-secret: mock        # não é usado: não há Keycloak neste perfil
+
+outbox:
+  publicador:
+    habilitado: false        # o publicador real (RabbitMQ) fica desligado; o mock só registra no log
+
+mock:
+  # Quem faz as requisições sem header Authorization. Vazio = exige "Authorization: Bearer <GRUPO>".
+  # Grupos: ADMINISTRADOR, RECEPCIONISTA, ESTOQUISTA, RESPONSAVEL_FINANCEIRO, MEDICO, SERVICO
+  usuario-padrao: ${MOCK_USUARIO_PADRAO:ADMINISTRADOR}

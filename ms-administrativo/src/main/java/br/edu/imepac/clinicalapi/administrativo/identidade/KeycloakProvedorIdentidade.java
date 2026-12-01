@@ -8,6 +8,7 @@ import br.edu.imepac.clinicalapi.common.security.ClientCredentialsTokenProvider;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.context.annotation.Profile;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -30,9 +31,10 @@ import java.util.function.Supplier;
 /**
  * {@link ProvedorIdentidade} pela Admin API do Keycloak ({@code /admin/realms/clinical/...}), autenticada com a
  * service account do client ms-administrativo (roles manage-users, view-users, query-users e query-groups do
- * realm-management, ver keycloak/realm-clinical.json).
+ * realm-management, ver keycloak/realm-clinical.json). No perfil "mock" quem atende é o {@code mock.IdentidadeMock}.
  */
 @Component
+@Profile("!mock")
 public class KeycloakProvedorIdentidade implements ProvedorIdentidade {
 
     private static final Logger log = LoggerFactory.getLogger(KeycloakProvedorIdentidade.class);
