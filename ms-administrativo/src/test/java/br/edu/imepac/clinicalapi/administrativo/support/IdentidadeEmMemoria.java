@@ -3,6 +3,7 @@ package br.edu.imepac.clinicalapi.administrativo.support;
 import br.edu.imepac.clinicalapi.administrativo.identidade.ProvedorIdentidade;
 import br.edu.imepac.clinicalapi.common.exception.BusinessRuleException;
 import org.springframework.context.annotation.Primary;
+import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
 
 import java.util.HashSet;
@@ -21,6 +22,7 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 @Component
 @Primary
+@Profile("!mock")  // no perfil mock quem atende é o mock.IdentidadeMock (com os usuários dos dados de exemplo)
 public class IdentidadeEmMemoria implements ProvedorIdentidade {
 
     private final Map<String, UsuarioFalso> usuarios = new ConcurrentHashMap<>();

@@ -4,6 +4,87 @@ Este módulo faz parte do projeto `clinicalapi` e segue o pacote base:
 
 `br.edu.imepac.clinicalapi.administrativo`
 
+## Rodar sem os outros serviços (perfil `mock`)
+
+O perfil **`mock`** sobe o ms-administrativo sozinho, já com dados de exemplo. Serve para desenvolver e demonstrar sem depender do PostgreSQL, do Keycloak, do RabbitMQ nem dos outros microsserviços. Só precisa do **JDK 25**.
+
+| Peça real | No perfil `mock` |
+|---|---|
+| PostgreSQL | H2 em memória (modo PostgreSQL). O Flyway roda as migrations e carrega os dados de [`db/mock`](src/main/resources/db/mock/V1000__dados_mock.sql) a cada subida |
+| Keycloak (login e permissões) | Usuário simulado ([`mock/MockSegurancaConfig`](src/main/java/br/edu/imepac/clinicalapi/administrativo/mock/MockSegurancaConfig.java)): sem token você entra como **ADMINISTRADOR**. Os usuários de médicos e funcionários ficam em memória ([`mock/IdentidadeMock`](src/main/java/br/edu/imepac/clinicalapi/administrativo/mock/IdentidadeMock.java)) |
+| RabbitMQ (eventos) | Os eventos da outbox só aparecem no log: `[mock-rabbitmq] adm.events <- paciente.criado ...` |
+
+Fora do perfil `mock` nada muda: `KeycloakProvedorIdentidade` e o `JwtDecoder` do `SecurityConfig` só existem com `@Profile("!mock")`.
+
+### Como subir
+
+Na **raiz do repositório** (onde fica o `mvnw`):
+
+```powershell
+# Windows (PowerShell). Instala o módulo common no repositório local e sobe o administrativo no perfil mock
+.\mvnw.cmd -pl ms-administrativo -am install -DskipTests
+.\mvnw.cmd -pl ms-administrativo spring-boot:run "-Dspring-boot.run.profiles=mock"
+```
+
+```bash
+# Linux / macOS / Git Bash
+./mvnw -pl ms-administrativo -am install -DskipTests
+./mvnw -pl ms-administrativo spring-boot:run -Dspring-boot.run.profiles=mock
+```
+
+O `install` só é necessário na primeira vez ou quando o `common` mudar. Pela IDE, rode `ApplicationAdministrativo` com a variável de ambiente `SPRING_PROFILES_ACTIVE=mock`. Com Docker, use a imagem normal com `-e SPRING_PROFILES_ACTIVE=mock`.
+
+Quando subir, aparece no log:
+
+```text
+[mock-keycloak] 5 funcionário(s) e 6 médico(s) carregados no Keycloak em memória
+```
+
+| O quê | Endereço |
+|---|---|
+| Swagger UI | http://localhost:8081/swagger-ui.html |
+| Saúde do serviço | http://localhost:8081/actuator/health |
+| Console do H2 | http://localhost:8081/h2-console (JDBC URL `jdbc:h2:mem:administrativo_mock`, usuário `sa`, senha vazia) |
+
+Os dados voltam ao estado inicial sempre que o serviço reinicia.
+
+### Login e permissões no modo mock
+
+As regras de acesso são as mesmas do Keycloak (`config/SecurityConfig`). No modo mock, o "token" é só o nome do grupo:
+
+| Header enviado | Quem entra |
+|---|---|
+| nenhum | `admin`, grupo **ADMINISTRADOR** (todas as permissões) |
+| `Authorization: Bearer RECEPCIONISTA` | grupo RECEPCIONISTA. Também valem `ESTOQUISTA`, `RESPONSAVEL_FINANCEIRO`, `MEDICO`, `ADMINISTRADOR` e `SERVICO` (simula a service account do ms-agendamento) |
+| `Authorization: Bearer MEDICO.71460238001` | grupo MEDICO, com login (CPF) `71460238001` |
+| `Authorization: Bearer QUALQUER_OUTRA_COISA` | 401 (token inválido) |
+
+No Swagger UI: **Authorize** → `bearerAuth` → digite só o grupo (ex.: `RECEPCIONISTA`). Para exigir token também sem header (testar o 401), suba com `--mock.usuario-padrao=` vazio ou `MOCK_USUARIO_PADRAO=`.
+
+```bash
+curl http://localhost:8081/medicos
+curl -H "Authorization: Bearer RECEPCIONISTA" http://localhost:8081/funcionarios   # 403: recepcionista não vê funcionários
+curl -H "Authorization: Bearer SERVICO" http://localhost:8081/integracao/medicos/1/situacao
+```
+
+### Dados de exemplo
+
+Todos fictícios, com CPFs e CNPJs de dígitos verificadores válidos: 8 especialidades, 6 médicos, 5 funcionários (um por cargo), 12 pacientes (três menores com responsável legal), 5 convênios, 7 salas, 9 insumos, 7 procedimentos/exames, custos dos médicos e agendas semanais com exceções. Itens inativos aparecem em quase todos os cadastros para testar filtros.
+
+Logins (CPF) para usar com `Bearer GRUPO.<cpf>`:
+
+| Pessoa | Grupo | CPF |
+|---|---|---|
+| Ana Paula Ribeiro | ADMINISTRADOR | `52998224725` |
+| Carla Mendes Souza | RECEPCIONISTA | `12345678909` |
+| Diego Alves Martins | ESTOQUISTA | `93541134780` |
+| Fernanda Costa Rocha | RESPONSAVEL_FINANCEIRO | `39053344705` |
+| Dr. Ricardo Almeida Prado | MEDICO | `71460238001` |
+
+CPFs válidos que ainda não existem nos dados, para testar cadastros novos: `64981723555`, `18645290324`, `57319028441`, `92504731680`.
+
+O teste [`mock/PerfilMockTest`](src/test/java/br/edu/imepac/clinicalapi/administrativo/mock/PerfilMockTest.java) sobe o perfil inteiro e confere os dados, o usuário padrão, o RBAC pelo token mock e cadastros novos.
+
 ## Estrutura principal
 
 ```text
