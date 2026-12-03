@@ -76,6 +76,7 @@ class KeycloakRealIntegrationTest {
     private static final String ADMIN_SENHA = "adminSenhaTeste1";
     private static final String SECRET_ADMINISTRATIVO = "segredo-administrativo-teste";
     private static final String SECRET_AGENDAMENTO = "segredo-agendamento-teste";
+    private static final String SECRET_ATENDIMENTO = "segredo-atendimento-teste";
     private static final String CPF = "52998224725";
     private static final String SENHA = "funcSenha123";
     /** Curto para o teste do Keycloak travado não demorar; em produção o padrão é 5 s. */
@@ -90,6 +91,7 @@ class KeycloakRealIntegrationTest {
             .withEnv("KEYCLOAK_CLINICAL_ADMIN_PASSWORD", ADMIN_SENHA)
             .withEnv("KEYCLOAK_ADMINISTRATIVO_SECRET", SECRET_ADMINISTRATIVO)
             .withEnv("KEYCLOAK_AGENDAMENTO_SECRET", SECRET_AGENDAMENTO)
+            .withEnv("KEYCLOAK_ATENDIMENTO_SECRET", SECRET_ATENDIMENTO)
             .withCopyFileToContainer(MountableFile.forHostPath(realm()), "/opt/keycloak/data/import/realm-clinical.json")
             .withExposedPorts(8080, 9000)
             .waitingFor(Wait.forHttp("/health/ready").forPort(9000).withStartupTimeout(Duration.ofMinutes(3)));
@@ -208,6 +210,29 @@ class KeycloakRealIntegrationTest {
                 .andExpect(status().isOk());
         mockMvc.perform(post("/especialidades").header(HttpHeaders.AUTHORIZATION, agendamento)
                         .contentType(MediaType.APPLICATION_JSON).content("{\"nome\":\"Cardiologia\"}"))
+                .andExpect(status().isForbidden());
+    }
+
+    /**
+     * O ms-atendimento confere paciente e médico pelo /integracao e lê procedimento e insumo: só isso. O aud vem do
+     * mapper do client; cadastros fora dessa lista e qualquer escrita dão 403.
+     */
+    @Test
+    void atendimento_comClientCredentials_soLeIntegracaoProcedimentosEInsumos() throws Exception {
+        String token = tokenDoServico("ms-atendimento", SECRET_ATENDIMENTO);
+        assertThat(audiencia(token)).contains("ms-administrativo");
+        String atendimento = bearer(token);
+
+        for (String liberada : List.of("/integracao/especialidades", "/procedimentos", "/insumos")) {
+            mockMvc.perform(get(liberada).header(HttpHeaders.AUTHORIZATION, atendimento))
+                    .andExpect(status().isOk());
+        }
+        for (String negada : List.of("/pacientes", "/medicos", "/funcionarios", "/convenios", "/disponibilidades/agenda")) {
+            mockMvc.perform(get(negada).header(HttpHeaders.AUTHORIZATION, atendimento))
+                    .andExpect(status().isForbidden());
+        }
+        mockMvc.perform(post("/insumos").header(HttpHeaders.AUTHORIZATION, atendimento)
+                        .contentType(MediaType.APPLICATION_JSON).content("{}"))
                 .andExpect(status().isForbidden());
     }
 
