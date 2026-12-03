@@ -22,7 +22,9 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 @Component
 @Primary
-@Profile("!mock")  // no perfil mock quem atende é o mock.IdentidadeMock (com os usuários dos dados de exemplo)
+// No perfil mock quem atende é o mock.IdentidadeMock (com os usuários dos dados de exemplo); no keycloak-real,
+// o KeycloakProvedorIdentidade falando com o Keycloak do container (KeycloakRealIntegrationTest)
+@Profile("!mock & !keycloak-real")
 public class IdentidadeEmMemoria implements ProvedorIdentidade {
 
     private final Map<String, UsuarioFalso> usuarios = new ConcurrentHashMap<>();

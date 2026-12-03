@@ -11,17 +11,26 @@ import org.springframework.security.config.annotation.web.configuration.EnableWe
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
+import org.springframework.security.oauth2.core.DelegatingOAuth2TokenValidator;
+import org.springframework.security.oauth2.core.OAuth2TokenValidator;
+import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.security.oauth2.jwt.JwtClaimNames;
+import org.springframework.security.oauth2.jwt.JwtClaimValidator;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.security.oauth2.jwt.JwtValidators;
 import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.web.client.RestTemplate;
+
+import java.util.Collection;
 
 /**
  * Segurança do ms-administrativo (stateless, sem sessão). Quem autentica é o Keycloak (realm "clinical"):
  * <ul>
  *   <li>todas as rotas, menos as públicas, exigem {@code Authorization: Bearer <token>} emitido pelo Keycloak;</li>
- *   <li>o token é validado pela assinatura (chaves públicas do realm), expiração e emissor (iss);</li>
+ *   <li>o token é validado pela assinatura (chaves públicas do realm), expiração, emissor (iss) e audiência
+ *       (aud com o client deste serviço);</li>
  *   <li>as client roles de {@code resource_access.ms-administrativo.roles} viram as authorities
  *       (ver {@link KeycloakRolesConverter}): são os nomes do enum {@link Permissao};</li>
  *   <li>usuários recebem as roles pelos grupos do Keycloak; outros microserviços (ex.: ms-agendamento) usam
@@ -109,14 +118,31 @@ public class SecurityConfig {
     /**
      * Chaves públicas buscadas no endereço configurado (interno no docker-compose), mas o emissor validado é o
      * público ({@code keycloak.issuer}): o Keycloak assina cada token com o mesmo iss (KC_HOSTNAME).
-     * O JWKS só é baixado na primeira requisição autenticada (o serviço sobe mesmo com o Keycloak fora do ar).
+     * O JWKS só é baixado na primeira requisição autenticada (o serviço sobe mesmo com o Keycloak fora do ar),
+     * com os mesmos timeouts da Admin API ({@code keycloak.connect-timeout} e {@code keycloak.read-timeout}).
      * No perfil "mock" quem decodifica é o {@code mock.MockSegurancaConfig} (sem Keycloak).
      */
     @Bean
     @Profile("!mock")
     public JwtDecoder jwtDecoder(KeycloakProperties keycloak) {
-        NimbusJwtDecoder decoder = NimbusJwtDecoder.withJwkSetUri(keycloak.jwkSetUri()).build();
-        decoder.setJwtValidator(JwtValidators.createDefaultWithIssuer(keycloak.issuer()));
+        NimbusJwtDecoder decoder = NimbusJwtDecoder.withJwkSetUri(keycloak.jwkSetUri())
+                .restOperations(new RestTemplate(keycloak.requestFactory()))
+                .build();
+        decoder.setJwtValidator(validadorDoToken(keycloak));
         return decoder;
+    }
+
+    /**
+     * Além de assinatura, expiração e emissor (iss), o token precisa ter sido emitido PARA esta API: o "aud" tem
+     * que conter o client deste serviço ({@code keycloak.client-id}). Os clients que chamam a API (clinical-web e
+     * ms-agendamento) têm o mapper "audiencia-ms-administrativo" no realm-clinical.json, então o aud sai mesmo
+     * para quem não tem nenhuma role. Token do realm emitido para outro destino recebe 401.
+     */
+    static OAuth2TokenValidator<Jwt> validadorDoToken(KeycloakProperties keycloak) {
+        String audiencia = keycloak.clientId();
+        return new DelegatingOAuth2TokenValidator<>(
+                JwtValidators.createDefaultWithIssuer(keycloak.issuer()),
+                new JwtClaimValidator<Collection<String>>(JwtClaimNames.AUD,
+                        aud -> aud != null && aud.contains(audiencia)));
     }
 }

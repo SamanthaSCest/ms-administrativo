@@ -196,7 +196,7 @@ Login, logout e troca de senha são feitos no Keycloak (tela de login ou endpoin
 
 ### Como funciona
 
-- O Spring Security Resource Server valida o token pelas chaves públicas do realm (JWKS), pela expiração e pelo emissor (`iss`). As roles de `resource_access.ms-administrativo.roles` viram authorities (`config/KeycloakRolesConverter`), e o `preferred_username` vira o nome do usuário (usado na auditoria). Como as roles vão no token, **mudanças de acesso valem a partir do próximo token** (no máximo 15 min).
+- O Spring Security Resource Server valida o token pelas chaves públicas do realm (JWKS), pela expiração, pelo emissor (`iss`) e pela audiência: o `aud` tem que conter `ms-administrativo` (o `KEYCLOAK_CLIENT_ID`), senão é 401. Os clients que chamam a API (`clinical-web` e `ms-agendamento`) têm o mapper `audiencia-ms-administrativo` no `realm-clinical.json`, então o `aud` sai mesmo para quem não tem nenhuma role. Um client novo que precise chamar a API precisa do mesmo mapper. O Keycloak só importa o realm na primeira subida: num Keycloak local já criado, adicione o mapper pelo console (Clients → client → Client scopes → dedicated → Add mapper → Audience) ou recrie o volume `postgres-keycloak-data`. Sem ele, só o usuário sem nenhuma role recebe 401, porque quem tem roles já recebe o `aud` do próprio Keycloak. As roles de `resource_access.ms-administrativo.roles` viram authorities (`config/KeycloakRolesConverter`), e o `preferred_username` vira o nome do usuário (usado na auditoria). Como as roles vão no token, **mudanças de acesso valem a partir do próximo token** (no máximo 15 min).
 - Erros de segurança (401/403) saem no mesmo formato `ErrorResponse` (`config/SegurancaErrorHandler`).
 - Serviço-a-serviço: o ms-agendamento usa **client credentials** com o client `ms-agendamento`; a service account dele tem leitura dos cadastros, `/integracao` e escrita em `/insumos`. O provedor de token (`common/security/ClientCredentialsTokenProvider`) guarda o token até perto de expirar.
 - Swagger UI: http://localhost:8081/swagger-ui.html → botão **Authorize** → `keycloak` (login no Keycloak). Também dá para colar um token em `bearerAuth`:
@@ -215,9 +215,13 @@ curl -s -d grant_type=password -d client_id=clinical-web -d username=admin \
 | `KEYCLOAK_REALM` | `clinical` | Realm |
 | `KEYCLOAK_CLIENT_ID` | `ms-administrativo` | Client das roles e da service account da Admin API |
 | `KEYCLOAK_CLIENT_SECRET` | sem padrão (fora do Docker, `KEYCLOAK_ADMINISTRATIVO_SECRET` do `.env`) | Segredo desse client |
+| `KEYCLOAK_CONNECT_TIMEOUT` | `2s` | Tempo máximo para conectar ao Keycloak (Admin API, token da service account e chaves públicas) |
+| `KEYCLOAK_READ_TIMEOUT` | `5s` | Tempo máximo esperando a resposta do Keycloak; passou disso, a requisição responde 503 |
 | `DB_USER` / `DB_PASSWORD`, `RABBITMQ_USER` / `RABBITMQ_PASSWORD` | sem padrão (vêm do `.env`) | Banco e RabbitMQ; ver "Credenciais" no README da raiz |
 
-Nos testes não há Keycloak: `support/IdentidadeEmMemoria` substitui a Admin API e o token vem pronto. `@ComGrupo("RECEPCIONISTA")` (classe ou método) e `.with(Acessos.grupo("dr", "MEDICO"))` (por requisição) montam um token com as roles reais do grupo, lidas do `realm-clinical.json`. `"SERVICO"` simula a service account do ms-agendamento. A sincronização com o Keycloak está em `AuthApiIntegrationTest`, o RBAC em `RbacApiTest` e as chamadas HTTP à Admin API em `KeycloakProvedorIdentidadeTest`.
+Na maioria dos testes não há Keycloak: `support/IdentidadeEmMemoria` substitui a Admin API e o token vem pronto. `@ComGrupo("RECEPCIONISTA")` (classe ou método) e `.with(Acessos.grupo("dr", "MEDICO"))` (por requisição) montam um token com as roles reais do grupo, lidas do `realm-clinical.json`. `"SERVICO"` simula a service account do ms-agendamento. A sincronização com o Keycloak está em `AuthApiIntegrationTest`, o RBAC em `RbacApiTest` e as chamadas HTTP à Admin API em `KeycloakProvedorIdentidadeTest`.
+
+O `KeycloakRealIntegrationTest` usa um **Keycloak de verdade** (Testcontainers, mesma imagem do docker-compose e o `realm-clinical.json`): login real, roles do grupo no token, criação/inativação/remoção pela Admin API, compensação quando o banco desfaz a transação, client credentials do ms-agendamento e o Keycloak travado (container pausado) respondendo 503 dentro do `read-timeout`, sem gravar nada. Precisa do Docker rodando (sem ele, a classe é pulada) e leva cerca de 1 minuto, quase todo na subida do Keycloak.
 
 ## Entidades do diagrama de classes
 
