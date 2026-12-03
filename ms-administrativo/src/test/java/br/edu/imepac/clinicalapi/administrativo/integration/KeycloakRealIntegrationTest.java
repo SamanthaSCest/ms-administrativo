@@ -1,12 +1,14 @@
 package br.edu.imepac.clinicalapi.administrativo.integration;
 
 import br.edu.imepac.clinicalapi.administrativo.entities.Funcionario;
+import br.edu.imepac.clinicalapi.administrativo.identidade.ProvedorIdentidade;
 import br.edu.imepac.clinicalapi.administrativo.repositories.EspecialidadeRepository;
 import br.edu.imepac.clinicalapi.administrativo.repositories.FuncionarioRepository;
 import br.edu.imepac.clinicalapi.administrativo.repositories.MedicoRepository;
 import br.edu.imepac.clinicalapi.administrativo.repositories.PacienteRepository;
 import br.edu.imepac.clinicalapi.administrativo.repositories.UsuarioRepository;
 import br.edu.imepac.clinicalapi.administrativo.services.UsuarioService;
+import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -34,9 +36,12 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.utility.DockerImageName;
 import org.testcontainers.utility.MountableFile;
 
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Duration;
+import java.util.ArrayList;
+import java.util.Base64;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -116,6 +121,8 @@ class KeycloakRealIntegrationTest {
     private UsuarioRepository usuarioRepository;
     @Autowired
     private UsuarioService usuarioService;
+    @Autowired
+    private ProvedorIdentidade identidade;
     @Autowired
     private TransactionTemplate transacao;
 
@@ -202,6 +209,45 @@ class KeycloakRealIntegrationTest {
         mockMvc.perform(post("/especialidades").header(HttpHeaders.AUTHORIZATION, agendamento)
                         .contentType(MediaType.APPLICATION_JSON).content("{\"nome\":\"Cardiologia\"}"))
                 .andExpect(status().isForbidden());
+    }
+
+    /**
+     * Quem chama a API de verdade recebe "ms-administrativo" no aud e é aceito: usuário com roles (admin), usuário
+     * SEM nenhuma role (o aud vem do mapper do clinical-web, não das roles) e o ms-agendamento (client credentials).
+     */
+    @Test
+    void audiencia_usuariosEAgendamentoTemOAudDoServico_eSaoAceitos() throws Exception {
+        String admin = tokenDoUsuario("admin", ADMIN_SENHA);
+        assertThat(audiencia(admin)).contains("ms-administrativo");
+        mockMvc.perform(get("/auth/me").header(HttpHeaders.AUTHORIZATION, bearer(admin)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.permissoes", hasItem("USUARIO_GERENCIAR")));
+
+        identidade.criarUsuario(new ProvedorIdentidade.NovoUsuario(CPF, SENHA, "Sem Roles", null, true, Set.of()));
+        String semRoles = tokenDoUsuario(CPF, SENHA);
+        assertThat(audiencia(semRoles)).contains("ms-administrativo");
+        mockMvc.perform(get("/auth/me").header(HttpHeaders.AUTHORIZATION, bearer(semRoles)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.login").value(CPF))
+                .andExpect(jsonPath("$.permissoes.length()").value(0));
+
+        String agendamento = tokenDoServico("ms-agendamento", SECRET_AGENDAMENTO);
+        assertThat(audiencia(agendamento)).contains("ms-administrativo");
+        mockMvc.perform(get("/integracao/especialidades").header(HttpHeaders.AUTHORIZATION, bearer(agendamento)))
+                .andExpect(status().isOk());
+    }
+
+    /**
+     * Token válido do mesmo realm, mas emitido para outro destino: o da service account deste serviço, que serve
+     * para a Admin API do Keycloak (aud sem "ms-administrativo"), não entra na API.
+     */
+    @Test
+    void audiencia_tokenDoRealmEmitidoParaOutroDestino_401() throws Exception {
+        String paraAdminApi = tokenDoServico("ms-administrativo", SECRET_ADMINISTRATIVO);
+        assertThat(audiencia(paraAdminApi)).doesNotContain("ms-administrativo");
+
+        mockMvc.perform(get("/auth/me").header(HttpHeaders.AUTHORIZATION, bearer(paraAdminApi)))
+                .andExpect(status().isUnauthorized());
     }
 
     /** Sem o timeout, a requisição ficaria presa enquanto o Keycloak estivesse travado (e o @Timeout falharia). */
@@ -294,6 +340,18 @@ class KeycloakRealIntegrationTest {
                 .retrieve().body(new ParameterizedTypeReference<>() {
                 });
         return usuarios == null ? Optional.empty() : usuarios.stream().findFirst();
+    }
+
+    /** Claim "aud" do token (o Keycloak manda texto quando é um só destino e lista quando são vários). */
+    private List<String> audiencia(String token) throws Exception {
+        String payload = new String(Base64.getUrlDecoder().decode(token.split("[.]")[1]), StandardCharsets.UTF_8);
+        JsonNode aud = objectMapper.readTree(payload).path("aud");
+        if (aud.isTextual()) {
+            return List.of(aud.asText());
+        }
+        List<String> valores = new ArrayList<>();
+        aud.forEach(a -> valores.add(a.asText()));
+        return valores;
     }
 
     private static String bearer(String token) {
