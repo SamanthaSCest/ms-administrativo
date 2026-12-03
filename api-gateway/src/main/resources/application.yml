@@ -6,6 +6,13 @@ spring:
     name: api-gateway
   cloud:
     gateway:
+      server:
+        webflux:
+          # Liga o envio dos headers X-Forwarded-* (inclusive X-Forwarded-Prefix: /administrativo) aos serviços: sem
+          # esta propriedade o Spring Cloud Gateway 4.3 não manda nenhum. Com eles, o Swagger de cada serviço funciona
+          # pelo gateway (http://localhost:8080/<serviço>/swagger-ui.html). Confia em X-Forwarded-* recebidos só de
+          # quem chama pela máquina local ou pela rede interna do Docker.
+          trusted-proxies: ${GATEWAY_TRUSTED_PROXIES:127\.0\.0\.1|0:0:0:0:0:0:0:1|10\..*|172\.(1[6-9]|2[0-9]|3[01])\..*|192\.168\..*}
       routes:
         # http://localhost:8080/administrativo/medicos  ->  ms-administrativo /medicos
         - id: ms-administrativo
