@@ -91,6 +91,13 @@
             <artifactId>spring-security-test</artifactId>
             <scope>test</scope>
         </dependency>
+        <!-- Keycloak de verdade num container nos testes de integração com o Keycloak (KeycloakRealIntegrationTest).
+             Sem Docker, esses testes são pulados -->
+        <dependency>
+            <groupId>org.testcontainers</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <scope>test</scope>
+        </dependency>
         <!-- Banco em memória do perfil mock (e dos testes): sobe sem PostgreSQL -->
         <dependency>
             <groupId>com.h2database</groupId>

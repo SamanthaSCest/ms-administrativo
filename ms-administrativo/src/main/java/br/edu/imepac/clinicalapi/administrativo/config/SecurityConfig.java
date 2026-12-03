@@ -16,6 +16,7 @@ import org.springframework.security.oauth2.jwt.JwtValidators;
 import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.web.client.RestTemplate;
 
 /**
  * Segurança do ms-administrativo (stateless, sem sessão). Quem autentica é o Keycloak (realm "clinical"):
@@ -109,13 +110,16 @@ public class SecurityConfig {
     /**
      * Chaves públicas buscadas no endereço configurado (interno no docker-compose), mas o emissor validado é o
      * público ({@code keycloak.issuer}): o Keycloak assina cada token com o mesmo iss (KC_HOSTNAME).
-     * O JWKS só é baixado na primeira requisição autenticada (o serviço sobe mesmo com o Keycloak fora do ar).
+     * O JWKS só é baixado na primeira requisição autenticada (o serviço sobe mesmo com o Keycloak fora do ar),
+     * com os mesmos timeouts da Admin API ({@code keycloak.connect-timeout} e {@code keycloak.read-timeout}).
      * No perfil "mock" quem decodifica é o {@code mock.MockSegurancaConfig} (sem Keycloak).
      */
     @Bean
     @Profile("!mock")
     public JwtDecoder jwtDecoder(KeycloakProperties keycloak) {
-        NimbusJwtDecoder decoder = NimbusJwtDecoder.withJwkSetUri(keycloak.jwkSetUri()).build();
+        NimbusJwtDecoder decoder = NimbusJwtDecoder.withJwkSetUri(keycloak.jwkSetUri())
+                .restOperations(new RestTemplate(keycloak.requestFactory()))
+                .build();
         decoder.setJwtValidator(JwtValidators.createDefaultWithIssuer(keycloak.issuer()));
         return decoder;
     }

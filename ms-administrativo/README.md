@@ -215,9 +215,13 @@ curl -s -d grant_type=password -d client_id=clinical-web -d username=admin \
 | `KEYCLOAK_REALM` | `clinical` | Realm |
 | `KEYCLOAK_CLIENT_ID` | `ms-administrativo` | Client das roles e da service account da Admin API |
 | `KEYCLOAK_CLIENT_SECRET` | sem padrão (fora do Docker, `KEYCLOAK_ADMINISTRATIVO_SECRET` do `.env`) | Segredo desse client |
+| `KEYCLOAK_CONNECT_TIMEOUT` | `2s` | Tempo máximo para conectar ao Keycloak (Admin API, token da service account e chaves públicas) |
+| `KEYCLOAK_READ_TIMEOUT` | `5s` | Tempo máximo esperando a resposta do Keycloak; passou disso, a requisição responde 503 |
 | `DB_USER` / `DB_PASSWORD`, `RABBITMQ_USER` / `RABBITMQ_PASSWORD` | sem padrão (vêm do `.env`) | Banco e RabbitMQ; ver "Credenciais" no README da raiz |
 
-Nos testes não há Keycloak: `support/IdentidadeEmMemoria` substitui a Admin API e o token vem pronto. `@ComGrupo("RECEPCIONISTA")` (classe ou método) e `.with(Acessos.grupo("dr", "MEDICO"))` (por requisição) montam um token com as roles reais do grupo, lidas do `realm-clinical.json`. `"SERVICO"` simula a service account do ms-agendamento. A sincronização com o Keycloak está em `AuthApiIntegrationTest`, o RBAC em `RbacApiTest` e as chamadas HTTP à Admin API em `KeycloakProvedorIdentidadeTest`.
+Na maioria dos testes não há Keycloak: `support/IdentidadeEmMemoria` substitui a Admin API e o token vem pronto. `@ComGrupo("RECEPCIONISTA")` (classe ou método) e `.with(Acessos.grupo("dr", "MEDICO"))` (por requisição) montam um token com as roles reais do grupo, lidas do `realm-clinical.json`. `"SERVICO"` simula a service account do ms-agendamento. A sincronização com o Keycloak está em `AuthApiIntegrationTest`, o RBAC em `RbacApiTest` e as chamadas HTTP à Admin API em `KeycloakProvedorIdentidadeTest`.
+
+O `KeycloakRealIntegrationTest` usa um **Keycloak de verdade** (Testcontainers, mesma imagem do docker-compose e o `realm-clinical.json`): login real, roles do grupo no token, criação/inativação/remoção pela Admin API, compensação quando o banco desfaz a transação, client credentials do ms-agendamento e o Keycloak travado (container pausado) respondendo 503 dentro do `read-timeout`, sem gravar nada. Precisa do Docker rodando (sem ele, a classe é pulada) e leva cerca de 1 minuto, quase todo na subida do Keycloak.
 
 ## Entidades do diagrama de classes
 
