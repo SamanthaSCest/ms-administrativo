@@ -1,0 +1,534 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <title>Clinical API — Relatório técnico-acadêmico</title>
+  <style>
+    @page {
+      size: A4;
+      margin: 2.5cm 2cm 2.2cm 3cm;
+    }
+    @page:first {
+      margin: 2cm;
+    }
+    * { box-sizing: border-box; }
+    body {
+      color: #20242a;
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: 11pt;
+      line-height: 1.55;
+      text-align: justify;
+    }
+    h1, h2, h3 { color: #14365d; text-align: left; }
+    h1 {
+      font-size: 15pt;
+      margin: 1.4em 0 0.7em;
+      page-break-after: avoid;
+    }
+    h2 {
+      font-size: 12.5pt;
+      margin: 1.2em 0 0.5em;
+      page-break-after: avoid;
+    }
+    h3 {
+      font-size: 11pt;
+      margin: 1em 0 0.4em;
+      page-break-after: avoid;
+    }
+    p { margin: 0 0 0.8em; text-indent: 1.25cm; }
+    p.no-indent, li p, td p { text-indent: 0; }
+    ul, ol { margin: 0.3em 0 0.9em 1.2em; padding-left: 1em; }
+    li { margin: 0.18em 0; }
+    code {
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 9pt;
+      color: #17365d;
+      overflow-wrap: anywhere;
+    }
+    pre {
+      background: #f3f6fa;
+      border-left: 3px solid #3373a5;
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 8.5pt;
+      line-height: 1.35;
+      padding: 0.6em 0.8em;
+      white-space: pre-wrap;
+      page-break-inside: avoid;
+    }
+    table {
+      border-collapse: collapse;
+      font-size: 9pt;
+      margin: 0.65em 0 1.15em;
+      page-break-inside: auto;
+      width: 100%;
+    }
+    thead { display: table-header-group; }
+    tr { page-break-inside: avoid; }
+    th, td {
+      border: 1px solid #aeb9c4;
+      padding: 5px 7px;
+      text-align: left;
+      vertical-align: top;
+    }
+    th { background: #e8eef5; color: #14365d; }
+    .cover {
+      align-items: center;
+      display: flex;
+      flex-direction: column;
+      height: 24cm;
+      justify-content: space-between;
+      page-break-after: always;
+      text-align: center;
+    }
+    .cover .institution { font-size: 14pt; font-weight: bold; letter-spacing: 0.08em; }
+    .cover .title-block { margin-top: 3cm; }
+    .cover h1 { font-size: 22pt; line-height: 1.3; text-align: center; }
+    .cover .subtitle { font-size: 14pt; text-align: center; text-indent: 0; }
+    .cover .project { font-size: 13pt; font-weight: bold; text-indent: 0; }
+    .cover .year { font-size: 11pt; text-indent: 0; }
+    .frontmatter { page-break-after: always; }
+    .frontmatter h1 { text-align: center; }
+    .abstract {
+      border-left: 3px solid #3373a5;
+      margin: 0.5em 0 1em;
+      padding: 0.6em 1em;
+    }
+    .abstract p { text-indent: 0; }
+    .toc { list-style: none; margin-left: 0; padding-left: 0; }
+    .toc li { margin: 0.45em 0; }
+    .toc a { color: #14365d; text-decoration: none; }
+    .chapter { page-break-before: always; }
+    .figure {
+      background: #f3f6fa;
+      border: 1px solid #b6c4d2;
+      margin: 0.8em 0;
+      padding: 0.8em;
+      page-break-inside: avoid;
+      text-align: center;
+    }
+    .flow {
+      color: #14365d;
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 9pt;
+      line-height: 1.6;
+      text-align: left;
+      white-space: pre-wrap;
+    }
+    .caption {
+      font-size: 9pt;
+      font-style: italic;
+      margin: 0.3em 0 0.9em;
+      text-align: center;
+      text-indent: 0;
+    }
+    .note {
+      background: #fff8e6;
+      border-left: 3px solid #c28a1c;
+      font-size: 9.5pt;
+      margin: 0.8em 0;
+      padding: 0.5em 0.8em;
+    }
+    .references p { padding-left: 1.25cm; text-indent: -1.25cm; }
+    a { color: #164e7a; }
+    @media screen {
+      body { margin: 2cm auto; max-width: 18cm; }
+      .cover { min-height: 24cm; }
+    }
+  </style>
+</head>
+<body>
+  <section class="cover">
+    <div>
+      <div class="institution">IMEPAC</div>
+      <p class="no-indent">Projeto acadêmico de desenvolvimento de software</p>
+    </div>
+    <div class="title-block">
+      <p class="project">CLINICAL API</p>
+      <h1>DOCUMENTAÇÃO TÉCNICO-ACADÊMICA DO SISTEMA</h1>
+      <p class="subtitle">Serviço administrativo: arquitetura, especificações, regras de negócio e tecnologias</p>
+    </div>
+    <div>
+      <p class="no-indent">Relatório técnico do projeto de software</p>
+      <p class="year">2026</p>
+    </div>
+  </section>
+
+  <section class="frontmatter">
+    <h1>RESUMO</h1>
+    <div class="abstract">
+      <p>Este trabalho apresenta a documentação técnica e funcional do Clinical API, um backend acadêmico para apoio à gestão de uma clínica médica. O projeto foi estruturado como um conjunto de módulos Maven e serviços independentes, com APIs REST, autenticação baseada em tokens, persistência relacional e mensageria. Este relatório trata do serviço administrativo (<code>ms-administrativo</code>) e da infraestrutura compartilhada que ele utiliza: API Gateway, biblioteca comum, Keycloak e RabbitMQ. O serviço administrativo mantém cadastros de pacientes, médicos, funcionários e recursos de apoio, aplica regras de negócio, sincroniza usuários com o Keycloak, publica eventos no RabbitMQ e oferece rotas de integração somente leitura para outros serviços. O documento descreve o escopo efetivamente implementado, a arquitetura, os requisitos funcionais, as regras de negócio, o modelo de dados, os contratos de API, os controles de segurança, as tecnologias, os testes e o procedimento de execução local.</p>
+      <p><strong>Palavras-chave:</strong> microsserviços; API REST; gestão clínica; Spring Boot; Keycloak; PostgreSQL.</p>
+    </div>
+    <h2>ABSTRACT</h2>
+    <div class="abstract">
+      <p>This report documents Clinical API, an academic backend for medical clinic management. The solution is organized as Maven modules and independent services using REST APIs, token-based authentication, relational persistence, and messaging. This report covers the administrative service (<code>ms-administrativo</code>) and the shared infrastructure it relies on: API Gateway, shared library, Keycloak, and RabbitMQ. The administrative service manages patients, physicians, staff, and supporting records, enforces business rules, synchronizes users with Keycloak, publishes events to RabbitMQ, and exposes read-only integration endpoints for other services. This report describes the implemented scope, architecture, functional requirements, business rules, data model, API contracts, security controls, technologies, tests, and local deployment procedure.</p>
+      <p><strong>Keywords:</strong> microservices; REST API; clinic management; Spring Boot; Keycloak; PostgreSQL.</p>
+    </div>
+  </section>
+
+  <section class="frontmatter">
+    <h1>SUMÁRIO</h1>
+    <ol class="toc">
+      <li><a href="#introducao">1 INTRODUÇÃO</a></li>
+      <li><a href="#objetivos">2 OBJETIVOS E ESCOPO</a></li>
+      <li><a href="#metodologia">3 METODOLOGIA DE ANÁLISE</a></li>
+      <li><a href="#arquitetura">4 ARQUITETURA DA SOLUÇÃO</a></li>
+      <li><a href="#requisitos">5 REQUISITOS DO SISTEMA</a></li>
+      <li><a href="#dominio">6 DOMÍNIO E MODELO DE DADOS</a></li>
+      <li><a href="#regras">7 REGRAS DE NEGÓCIO</a></li>
+      <li><a href="#apis">8 ESPECIFICAÇÃO DAS APIS</a></li>
+      <li><a href="#seguranca">9 SEGURANÇA, PRIVACIDADE E AUDITORIA</a></li>
+      <li><a href="#tecnologias">10 TECNOLOGIAS E JUSTIFICATIVAS</a></li>
+      <li><a href="#testes">11 TESTES E QUALIDADE</a></li>
+      <li><a href="#implantacao">12 IMPLANTAÇÃO E OPERAÇÃO LOCAL</a></li>
+      <li><a href="#estado">13 ESTADO ATUAL, LIMITAÇÕES E EVOLUÇÃO</a></li>
+      <li><a href="#conclusao">14 CONCLUSÃO</a></li>
+      <li><a href="#referencias">REFERÊNCIAS</a></li>
+    </ol>
+  </section>
+
+  <section class="chapter">
+    <h1 id="introducao">1 INTRODUÇÃO</h1>
+    <p>Clínicas médicas precisam manter informações relacionadas a pacientes, profissionais, agenda, serviços e recursos operacionais. A separação desses conceitos em aplicações independentes pode favorecer a evolução por domínio, desde que os limites de responsabilidade, os contratos de integração e a proteção dos dados sejam definidos com clareza.</p>
+    <p>O Clinical API é um backend acadêmico que demonstra essa organização por serviços. A solução reúne APIs HTTP/JSON, autenticação centralizada, persistência em bancos relacionais separados, documentação OpenAPI e execução local conteinerizada. O código-fonte está organizado como um reactor Maven multimódulo; os serviços podem ser compilados em conjunto e empacotados em imagens Docker.</p>
+    <p>Este relatório apresenta o serviço administrativo conforme encontrado no repositório, junto com a infraestrutura compartilhada da qual ele depende: o API Gateway, que é a porta de entrada das requisições, a biblioteca comum, o Keycloak e o RabbitMQ.</p>
+    <h2>1.1 Organização do documento</h2>
+    <p>O texto inicia pelos objetivos e método de levantamento, descreve a arquitetura e os requisitos, detalha o domínio e as regras, apresenta APIs, segurança e tecnologias e encerra com testes, execução, limitações e conclusão. Os contratos OpenAPI e os arquivos do repositório são tratados como fontes primárias para especificações técnicas.</p>
+  </section>
+
+  <section>
+    <h1 id="objetivos">2 OBJETIVOS E ESCOPO</h1>
+    <h2>2.1 Objetivo geral</h2>
+    <p>Documentar a arquitetura, o comportamento funcional e os aspectos técnicos do Clinical API, permitindo compreender o escopo implementado, executar o ambiente acadêmico local e orientar a continuidade do desenvolvimento.</p>
+    <h2>2.2 Objetivos específicos</h2>
+    <ul>
+      <li>Identificar os serviços, suas responsabilidades e dependências.</li>
+      <li>Registrar requisitos funcionais e regras de negócio observáveis no código e nos contratos.</li>
+      <li>Descrever modelo de dados, migrações e estratégias de integração.</li>
+      <li>Documentar autenticação, autorização, privacidade e auditoria.</li>
+      <li>Inventariar tecnologias, testes, instruções de build e execução.</li>
+      <li>Explicitar limitações do estado atual para evitar a apresentação de funcionalidades planejadas como prontas.</li>
+    </ul>
+    <h2>2.3 Escopo funcional</h2>
+    <p>O serviço administrativo implementa cadastros e consultas de pacientes, médicos, funcionários, especialidades, convênios, responsáveis legais, salas, insumos, procedimentos e exames, além de custos médicos, disponibilidades, vínculos de convênio e dados de integração para serviços consumidores. O gateway encaminha as requisições ao serviço e valida tokens.</p>
+    <p>Não fazem parte do escopo atual um frontend, prontuário eletrônico completo, execução em nuvem, infraestrutura Kubernetes ou pipeline de entrega contínua. Esses itens não devem ser considerados entregues por este repositório.</p>
+  </section>
+
+  <section>
+    <h1 id="metodologia">3 METODOLOGIA DE ANÁLISE</h1>
+    <p>A documentação foi elaborada por inspeção do repositório e triangulação entre fontes: POM raiz e POMs de cada módulo para versões e dependências; controladores e contratos OpenAPI para operações; entidades, serviços e migrações para domínio e regras; configurações YAML e Docker Compose para infraestrutura; testes para evidências de comportamento e isolamento.</p>
+    <p>As funcionalidades são classificadas como implementadas somente quando há suporte correspondente na estrutura do serviço e no código. Um README ou diretório planejado, isoladamente, não é considerado evidência suficiente de funcionalidade operacional.</p>
+    <p class="note"><strong>Limite metodológico:</strong> este documento descreve o estado do código no repositório analisado. Não substitui validação de requisitos com usuários, revisão clínica, auditoria jurídica de LGPD ou avaliação de segurança para produção.</p>
+  </section>
+
+  <section class="chapter">
+    <h1 id="arquitetura">4 ARQUITETURA DA SOLUÇÃO</h1>
+    <h2>4.1 Visão geral</h2>
+    <p>A solução utiliza decomposição por serviços e um ponto de entrada comum. O serviço administrativo administra seu próprio banco; outros serviços acessam seus dados somente pela API, sem consultas diretas ao banco. A comunicação síncrona é feita por HTTP/REST, e os eventos de domínio são publicados de forma assíncrona por RabbitMQ usando o padrão outbox.</p>
+    <div class="figure">
+      <div class="flow">Cliente Web ou consumidor
+         | HTTPS/HTTP + Bearer JWT
+         v
+API Gateway :8080 (Spring Cloud Gateway)
+    | /administrativo/**
+    v
+ms-administrativo :8081  &lt;--- /integracao (client credentials) ---  serviços consumidores
+    | PostgreSQL :5433                                                (ex.: ms-agendamento)
+    | Keycloak (identidade, Admin API)
+    +-- Outbox -- RabbitMQ :5672
+
+Keycloak :8180  |  RabbitMQ Management :15672</div>
+    </div>
+    <p class="caption">Figura 1 — Componentes e principais relações da arquitetura. Fonte: elaboração baseada no docker-compose.yml e nas configurações de aplicação.</p>
+    <h2>4.2 Componentes e responsabilidades</h2>
+    <table>
+      <thead><tr><th>Componente</th><th>Responsabilidade</th><th>Persistência / integração</th></tr></thead>
+      <tbody>
+        <tr><td>API Gateway</td><td>Rotear o prefixo <code>/administrativo/**</code> para o serviço; validar assinatura, emissor e expiração do JWT; registrar método, caminho, status e duração.</td><td>Sem banco próprio; consulta as chaves públicas do Keycloak.</td></tr>
+        <tr><td>ms-administrativo</td><td>Gerenciar cadastros administrativos, regras, RBAC de negócio e APIs de integração.</td><td>PostgreSQL; Keycloak Admin API; RabbitMQ por outbox.</td></tr>
+        <tr><td>common</td><td>Fornecer tipos técnicos reutilizáveis, exceções, entidade-base e provedor de token.</td><td>Biblioteca Maven; não é serviço executável.</td></tr>
+        <tr><td>Keycloak</td><td>Emitir tokens, autenticar usuários, administrar grupos, roles e contas de serviço.</td><td>PostgreSQL próprio.</td></tr>
+        <tr><td>RabbitMQ</td><td>Entregar eventos administrativos a consumidores inscritos.</td><td>Exchange topic <code>adm.events</code>.</td></tr>
+      </tbody>
+    </table>
+    <h2>4.3 Comunicação entre serviços</h2>
+    <p>Outros serviços consultam o administrativo pelas rotas <code>/integracao/**</code>, que devolvem resumos somente leitura de pacientes, médicos, especialidades, salas e convênios (por exemplo, o <code>ms-agendamento</code> verifica a existência do médico e do paciente). Esses serviços se autenticam com client credentials do Keycloak e enviam o token no cabeçalho Bearer; a service account de cada um recebe apenas as permissões de leitura necessárias.</p>
+    <p>O administrativo conversa de forma síncrona com o Keycloak: no cadastro, alteração e ativação de funcionários e médicos, o usuário é criado ou atualizado pela Admin API dentro da mesma requisição. Essas chamadas têm timeout de dois segundos para conexão e cinco segundos para leitura. Se o Keycloak estiver indisponível ou lento, a requisição responde 503 sem gravar no banco; se o banco desfizer a transação depois de o usuário ter sido criado no Keycloak, uma compensação o remove de lá.</p>
+    <p>Para eventos, o administrativo persiste o evento na mesma transação da alteração de negócio. Um publicador periódico encaminha itens pendentes à exchange <code>adm.events</code>, cuja routing key identifica o tipo do evento. Esse desenho reduz a possibilidade de confirmar uma alteração no banco sem registrar o evento correspondente.</p>
+    <h2>4.4 Topologia local</h2>
+    <p>Para o serviço administrativo, o Docker Compose define o PostgreSQL administrativo, o PostgreSQL do Keycloak, o RabbitMQ, o Keycloak, o próprio serviço e o gateway. Healthchecks e dependências condicionais ordenam a inicialização. O ambiente local usa volumes nomeados para preservar dados entre reinicializações.</p>
+  </section>
+
+  <section>
+    <h1 id="requisitos">5 REQUISITOS DO SISTEMA</h1>
+    <h2>5.1 Requisitos funcionais</h2>
+    <table>
+      <thead><tr><th>Identificador</th><th>Requisito funcional</th><th>Componente</th></tr></thead>
+      <tbody>
+        <tr><td>RF-01</td><td>Cadastrar, consultar, atualizar e remover pacientes, com validação de unicidade e regras para responsável legal.</td><td>ms-administrativo</td></tr>
+        <tr><td>RF-02</td><td>Pesquisar pacientes por critérios e situação, com paginação e proteção de dados pessoais em listagens.</td><td>ms-administrativo</td></tr>
+        <tr><td>RF-03</td><td>Manter responsáveis legais e impedir remoção incompatível com vínculos existentes.</td><td>ms-administrativo</td></tr>
+        <tr><td>RF-04</td><td>Manter médicos e associar múltiplas especialidades, validando CRM e UF.</td><td>ms-administrativo</td></tr>
+        <tr><td>RF-05</td><td>Manter funcionários e associar perfil/grupos de acesso conforme cargo.</td><td>ms-administrativo + Keycloak</td></tr>
+        <tr><td>RF-06</td><td>Manter especialidades, convênios, salas, insumos, procedimentos e exames.</td><td>ms-administrativo</td></tr>
+        <tr><td>RF-07</td><td>Vincular paciente a convênio, manter carteirinha e consultar vínculos vigentes.</td><td>ms-administrativo</td></tr>
+        <tr><td>RF-08</td><td>Registrar custos de consulta/procedimento por médico e período de vigência.</td><td>ms-administrativo</td></tr>
+        <tr><td>RF-09</td><td>Registrar disponibilidade semanal e exceções de agenda, consultando horários resultantes por data.</td><td>ms-administrativo</td></tr>
+        <tr><td>RF-10</td><td>Oferecer leitura de cadastros administrativos para integração segura de serviços consumidores.</td><td>ms-administrativo</td></tr>
+        <tr><td>RF-11</td><td>Encaminhar as chamadas à API administrativa por um ponto de entrada comum.</td><td>api-gateway</td></tr>
+        <tr><td>RF-12</td><td>Publicar eventos administrativos para consumidores assíncronos.</td><td>ms-administrativo + RabbitMQ</td></tr>
+      </tbody>
+    </table>
+    <h2>5.2 Requisitos não funcionais e decisões observáveis</h2>
+    <ul>
+      <li><strong>RNF-01 — Separação de dados:</strong> o serviço administrativo possui banco próprio; outros serviços acessam seus dados somente por API.</li>
+      <li><strong>RNF-02 — Segurança:</strong> APIs protegidas usam JWT do Keycloak, com roles aplicadas por recurso no administrativo.</li>
+      <li><strong>RNF-03 — Cobertura:</strong> o build administrativo configura JaCoCo com mínimo de 70% de cobertura de linhas no pacote de serviços.</li>
+      <li><strong>RNF-04 — Contrato:</strong> contratos OpenAPI versionados descrevem operações, esquemas, permissões e respostas.</li>
+      <li><strong>RNF-05 — Evolução de schema:</strong> Flyway versiona mudanças e Hibernate valida o schema na inicialização.</li>
+      <li><strong>RNF-06 — Privacidade:</strong> CPF é mascarado em listagens e resumos; buscas com dados pessoais usam corpo da requisição onde definido pelo contrato.</li>
+      <li><strong>RNF-07 — Observabilidade básica:</strong> Actuator fornece health/info; logs estruturados registram eventos técnicos sem exigir dependência de uma interface gráfica.</li>
+      <li><strong>RNF-08 — Resiliência de integração:</strong> chamadas ao Keycloak têm timeout e falha explícita, traduzida em 503 (indisponibilidade da dependência), sem gravar dados parciais no banco.</li>
+      <li><strong>RNF-09 — Empacotamento:</strong> Dockerfiles multi-stage e Compose suportam build e execução local repetível.</li>
+    </ul>
+    <p class="note">Os identificadores acima organizam as características técnicas evidenciadas no projeto para fins deste relatório. Somente os identificadores expressamente existentes nos documentos de requisitos originais são tratados como códigos oficiais; os demais são rótulos descritivos deste documento.</p>
+  </section>
+
+  <section class="chapter">
+    <h1 id="dominio">6 DOMÍNIO E MODELO DE DADOS</h1>
+    <h2>6.1 Entidades principais</h2>
+    <table>
+      <thead><tr><th>Agregado / entidade</th><th>Dados e relações centrais</th><th>Observações</th></tr></thead>
+      <tbody>
+        <tr><td>Paciente</td><td>Dados pessoais, CPF, contatos, nascimento, endereço e responsável legal.</td><td>Não possui usuário de login. CPF mascarado em listagem e resumos.</td></tr>
+        <tr><td>Responsável legal</td><td>Dados pessoais do responsável associado a paciente menor.</td><td>CPF validado; vínculo referencial com paciente.</td></tr>
+        <tr><td>Médico</td><td>Dados profissionais, CRM, UF e uma ou mais especialidades.</td><td>CRM único por UF; possui usuário Keycloak.</td></tr>
+        <tr><td>Funcionário</td><td>Dados profissionais, matrícula, cargo, setor e admissão.</td><td>Cargo determina grupo padrão; possui usuário Keycloak.</td></tr>
+        <tr><td>Usuário</td><td>Login, estado local e identificador do usuário Keycloak.</td><td>Senha, grupos e autenticação são geridos externamente pelo Keycloak.</td></tr>
+        <tr><td>Especialidade</td><td>Nome e descrição; associação com médicos e procedimentos.</td><td>Não pode ser inativada quando há médico ativo associado.</td></tr>
+        <tr><td>Convênio / PacienteConvênio</td><td>Cadastro do convênio e vínculo do paciente com número de carteirinha e validade.</td><td>O vínculo tem estado próprio e histórico de desvinculação.</td></tr>
+        <tr><td>Sala</td><td>Número, tipo, andar e observações.</td><td>Tipos incluem consultório, cirurgia, procedimento e exame.</td></tr>
+        <tr><td>Insumo</td><td>Código, descrição e custo unitário.</td><td>O contrato permite manutenção por serviços autorizados.</td></tr>
+        <tr><td>Procedimento</td><td>Código TUSS, tipo, especialidade e composição por insumos.</td><td>Tipo distingue procedimento de exame; cálculo retorna custo dos insumos.</td></tr>
+        <tr><td>CustoMedico</td><td>Valor e vigência para consulta por especialidade ou procedimento.</td><td>Subtipos armazenados em tabela compartilhada (SINGLE_TABLE).</td></tr>
+        <tr><td>DisponibilidadeMedica</td><td>Intervalo de horas, médico, sala opcional e dados semanais/excepcionais.</td><td>Subtipos diário e exceção armazenados em tabela compartilhada.</td></tr>
+        <tr><td>OutboxEvento</td><td>Identificador, tipo, origem, agregado, payload, data e estado de publicação.</td><td>Outbox transacional do serviço administrativo.</td></tr>
+      </tbody>
+    </table>
+    <h2>6.2 Identificadores, auditoria e exclusão</h2>
+    <p>As entidades administrativas herdam campos comuns de identidade pública UUID, estado ativo e dados de auditoria, além da chave numérica de banco. A chave numérica continua sendo usada nas rotas e nas referências entre serviços. A entidade compartilhada <code>BaseEntity</code> registra id, data de criação e data de modificação.</p>
+    <p>O estado ativo permite inativar cadastros sem apagá-los; rotas DELETE continuam representando remoção física quando disponível. As regras de domínio impedem a criação de alguns vínculos novos com entidades inativas, mas preservam vínculos históricos. Custos e disponibilidades inativos não participam da consulta de vigência ou agenda.</p>
+    <h2>6.3 Migrações</h2>
+    <p>O serviço administrativo mantém migrações Flyway V1 a V16, cobrindo tabelas iniciais, outbox, usuários/funcionários, convênios/salas, pacientes e responsáveis, especialidades de médicos, cargos, insumos/procedimentos, custos/disponibilidades, campos de auditoria, consentimento LGPD, vínculos com convênios, RBAC/Keycloak e classificação de exames. Migrações aplicadas devem ser preservadas; alterações futuras devem ser adicionadas em novo arquivo versionado.</p>
+  </section>
+
+  <section>
+    <h1 id="regras">7 REGRAS DE NEGÓCIO</h1>
+    <h2>7.1 Pessoas, pacientes e equipe</h2>
+    <ul>
+      <li>CPF de paciente é único entre pacientes; um CPF também não pode gerar mais de um usuário de equipe.</li>
+      <li>Paciente menor de idade exige responsável legal. O responsável informado precisa existir; responsável inativo não pode ser vinculado como novo responsável.</li>
+      <li>CPF/CNPJ são validados por regras de dígitos verificadores nos tipos de cadastro correspondentes.</li>
+      <li>Listagens e buscas de pacientes, médicos e funcionários mascaram CPF. O CPF completo fica restrito ao detalhe por id onde definido.</li>
+      <li>Paciente não possui login. Médicos e funcionários possuem usuário de acesso gerenciado no Keycloak; login é o CPF.</li>
+      <li>O cadastro de médico associa uma ou mais especialidades. CRM é validado em conjunto com a UF de registro.</li>
+      <li>Funcionário recebe o grupo associado ao cargo; grupos extras dependem de permissão de gerenciamento de usuários. Mudança de cargo substitui o grupo de cargo e preserva grupos adicionais.</li>
+    </ul>
+    <h2>7.2 Consentimento e vínculos de convênio</h2>
+    <ul>
+      <li>O consentimento LGPD mantém versão do termo e data de consentimento; a versão é obrigatória quando há consentimento. A retirada limpa o consentimento e versão associada.</li>
+      <li>Somente paciente ativo pode receber novo vínculo com convênio, e o convênio precisa estar ativo.</li>
+      <li>Um paciente pode ter no máximo um vínculo ativo por convênio.</li>
+      <li>Carteirinha com validade anterior à data corrente não pode ser vinculada ou atualizada.</li>
+      <li>O vínculo desvinculado não pode ser editado; um novo vínculo deve ser criado. DELETE no vínculo o inativa e preserva o histórico.</li>
+      <li>Vigência é calculada pela situação do vínculo, do convênio e da validade da carteirinha. Inativar convênio não apaga vínculo, mas o impede de ser considerado vigente.</li>
+    </ul>
+    <h2>7.3 Especialidades, procedimentos, custos e agenda</h2>
+    <ul>
+      <li>Especialidade vinculada a médico ativo não pode ser inativada.</li>
+      <li>Código TUSS de procedimento/exame é único; os insumos de uma composição não devem se repetir.</li>
+      <li>O médico deve atender à especialidade da consulta ou do procedimento para que o custo seja cadastrado.</li>
+      <li>Uma vigência de custo termina na mesma data ou depois do início; não podem existir períodos sobrepostos para o mesmo médico e item.</li>
+      <li>Custo vigente é consultado para exatamente um critério: especialidade de consulta ou procedimento.</li>
+      <li>Disponibilidade exige hora final posterior à inicial. Disponibilidade diária exige dia da semana; exceção exige data e indicador de disponibilidade.</li>
+      <li>Não pode haver sobreposição de horários para o mesmo médico no mesmo dia recorrente ou data excepcional. Horários semanais e exceções não são tratados como conflito direto: exceções modificam o dia específico.</li>
+      <li>Uma sala não pode ser alocada a dois horários semanais sobrepostos. Exceções de bloqueio retiram horários semanais que se sobrepõem; exceções positivas adicionam horários extras.</li>
+      <li>Tipos de custo e disponibilidade não podem ser convertidos por atualização; deve-se remover e cadastrar outro tipo.</li>
+    </ul>
+    <h2>7.4 Inativação, erros e eventos</h2>
+    <ul>
+      <li>Inativação não equivale a exclusão física; regras de acesso para ativar/inativar seguem as permissões de escrita do recurso.</li>
+      <li>Não é permitido ao usuário desativar a própria conta. Inativar médico/funcionário também bloqueia o acesso no Keycloak.</li>
+      <li>Validações de entrada normalmente retornam 400; ausência de recurso 404; conflitos de unicidade/horário 409; regra de negócio 422; falha de dependência 503; autenticação/autorização falha 401/403.</li>
+      <li>Eventos são gerados para mudanças efetivas. Atualização sem campos alterados e repetição do mesmo estado não devem emitir evento duplicado conforme regras do serviço.</li>
+      <li>Dados pessoais completos não devem ser transportados nos resumos de integração e eventos; o contrato administrativo descreve os campos publicados.</li>
+    </ul>
+  </section>
+
+  <section class="chapter">
+    <h1 id="apis">8 ESPECIFICAÇÃO DAS APIS</h1>
+    <h2>8.1 APIs administrativas</h2>
+    <table>
+      <thead><tr><th>Grupo de recursos</th><th>Rotas representativas</th><th>Finalidade</th></tr></thead>
+      <tbody>
+        <tr><td>Acesso</td><td><code>/auth/me</code>, <code>/usuarios</code>, <code>/grupos</code></td><td>Identidade do usuário autenticado, consulta de usuários e grupos do Keycloak.</td></tr>
+        <tr><td>Pessoas</td><td><code>/pacientes</code>, <code>/responsaveis</code>, <code>/medicos</code>, <code>/funcionarios</code></td><td>CRUD, detalhes, buscas e paginação conforme contrato.</td></tr>
+        <tr><td>Cadastros auxiliares</td><td><code>/especialidades</code>, <code>/convenios</code>, <code>/salas</code>, <code>/insumos</code>, <code>/procedimentos</code></td><td>Dados de referência, recursos físicos e itens de atendimento.</td></tr>
+        <tr><td>Operação</td><td><code>/custos-medicos</code>, <code>/disponibilidades</code></td><td>Custos, vigências, agenda semanal e exceções.</td></tr>
+        <tr><td>Vínculos</td><td><code>/pacientes/{id}/convenios</code></td><td>Manutenção e consulta de relações paciente-convênio.</td></tr>
+        <tr><td>Integração</td><td><code>/integracao/**</code></td><td>Resumos de paciente, médico, especialidade, sala e convênio para outros serviços.</td></tr>
+      </tbody>
+    </table>
+    <h2>8.2 Contrato e respostas</h2>
+    <p>O contrato OpenAPI 3.0.3 é um arquivo versionado e configurado como fonte para o Swagger UI: <code>ms-administrativo/src/main/resources/static/contract/openapi-administrativo.yaml</code>. A interface local fica em <code>http://localhost:8081/swagger-ui.html</code>, também acessível pelo gateway em <code>/administrativo/swagger-ui.html</code>.</p>
+    <p>Os erros seguem o formato Problem Details (RFC 9457), com a propriedade <code>codigo</code> e detalhes próprios para regras e validação. O contrato documenta, por operação, os status possíveis, inclusive o 503 das operações que dependem do Keycloak.</p>
+  </section>
+
+  <section>
+    <h1 id="seguranca">9 SEGURANÇA, PRIVACIDADE E AUDITORIA</h1>
+    <h2>9.1 Identidade e autenticação</h2>
+    <p>Keycloak fornece o realm <code>clinical</code>, usuários humanos, clients e service accounts. Médicos e funcionários autenticam-se com CPF como login; o serviço administrativo sincroniza dados cadastrais com o Keycloak. Senhas não são persistidas na tabela de usuário local. O administrador inicial do realm é criado pela configuração/importação e deve ser usado apenas no ambiente apropriado.</p>
+    <p>O gateway e o administrativo validam tokens JWT por assinatura/chaves públicas, expiração e emissor. O administrativo também valida a audiência: o claim <code>aud</code> precisa conter <code>ms-administrativo</code>, e um token do mesmo realm emitido para outro destino é recusado com 401. Os clients que chamam a API (<code>clinical-web</code> e <code>ms-agendamento</code>) recebem esse valor por um mapper de audiência no realm, inclusive para usuários sem roles. O gateway é stateless e não substitui verificação de permissões de negócio. As roles de aplicação estão associadas ao client administrativo e chegam no token a partir dos grupos do Keycloak. Como permissões fazem parte do token, mudanças de grupo/role passam a valer no próximo token emitido.</p>
+    <h2>9.2 Autorização</h2>
+    <table>
+      <thead><tr><th>Grupo padrão</th><th>Responsabilidade de acesso resumida</th></tr></thead>
+      <tbody>
+        <tr><td>ADMINISTRADOR</td><td>Acesso administrativo amplo e gestão de usuários.</td></tr>
+        <tr><td>RECEPCIONISTA</td><td>Gerencia pacientes e consulta dados necessários a atendimento/agendamento.</td></tr>
+        <tr><td>ESTOQUISTA</td><td>Gerencia insumos e consulta itens de apoio definidos na matriz.</td></tr>
+        <tr><td>RESPONSAVEL_FINANCEIRO</td><td>Gerencia custos médicos e consulta dados associados à atividade financeira.</td></tr>
+        <tr><td>MEDICO</td><td>Consulta cadastros clínicos autorizados; sem permissões de gestão administrativa geral.</td></tr>
+        <tr><td>Service account</td><td>Permissões explícitas para integração serviço-a-serviço, limitadas à matriz configurada.</td></tr>
+      </tbody>
+    </table>
+    <p>A matriz completa é definida no contrato OpenAPI administrativo e no realm versionado. O serviço aplica as authorities correspondentes por rota. Contas de serviço usam client credentials; segredos são fornecidos por variáveis de ambiente e não devem ser inseridos no código.</p>
+    <h2>9.3 Privacidade e LGPD</h2>
+    <ul>
+      <li>CPF em listagens e integrações é mascarado; o dado completo é restrito a operações de detalhe autorizadas.</li>
+      <li>Filtros com CPF/nome são transportados no corpo de requisição em endpoints de busca definidos para esse fim, reduzindo exposição de dados pessoais em URLs e logs.</li>
+      <li>Paciente mantém consentimento, versão do termo e data de registro segundo as regras implementadas.</li>
+      <li>Eventos e DTOs de integração utilizam resumos sem CPF integral.</li>
+      <li>Logs devem evitar senhas e dados pessoais desnecessários. O gateway registra método, caminho, status e duração.</li>
+    </ul>
+    <p class="note"><strong>Nota de conformidade:</strong> os mecanismos acima são controles técnicos presentes no código; não significam, isoladamente, certificação de conformidade legal. Retenção, base legal, atendimento a titulares, avaliação de risco e operação segura precisam de políticas organizacionais próprias.</p>
+    <h2>9.4 Auditoria e gestão de credenciais</h2>
+    <p>Entidades administrativas registram usuário de criação e atualização quando habilitado pelo contexto de segurança. Tokens de serviço podem resultar em usuário de auditoria associado à service account. Credenciais locais são definidas em <code>.env</code>, ignorado pelo Git, com modelo em <code>.env.example</code>. Em ambientes externos, deve-se utilizar o mecanismo de gestão de segredos do ambiente.</p>
+  </section>
+
+  <section class="chapter">
+    <h1 id="tecnologias">10 TECNOLOGIAS E JUSTIFICATIVAS</h1>
+    <table>
+      <thead><tr><th>Tecnologia / versão configurada</th><th>Aplicação no projeto</th><th>Motivo técnico no contexto</th></tr></thead>
+      <tbody>
+        <tr><td>Java 25</td><td>Compilação e execução dos módulos.</td><td>Linguagem tipada e ecossistema JVM; versão definida no parent Maven.</td></tr>
+        <tr><td>Maven Wrapper</td><td>Build multimódulo e execução de plugins.</td><td>Padroniza comandos e evita exigir instalação global do Maven.</td></tr>
+        <tr><td>Spring Boot 3.5.15</td><td>Inicialização, injeção de dependências e aplicações web.</td><td>Configuração consistente de serviços Java e integração com starters.</td></tr>
+        <tr><td>Spring Web MVC</td><td>API REST administrativa.</td><td>Controladores, conversão JSON e validação de requisições HTTP.</td></tr>
+        <tr><td>Spring Data JPA / Hibernate</td><td>Mapeamento objeto-relacional e repositories.</td><td>Persistência de entidades e consultas paginadas.</td></tr>
+        <tr><td>Flyway</td><td>Histórico de alterações de schema.</td><td>Permite evolução explícita do banco; Hibernate valida o schema.</td></tr>
+        <tr><td>PostgreSQL 17</td><td>Banco do serviço administrativo e do Keycloak.</td><td>Persistência relacional para cadastros e identidade.</td></tr>
+        <tr><td>Spring Cloud Gateway; BOM 2025.0.3</td><td>Roteamento reativo e camada de entrada.</td><td>Centraliza encaminhamento e validação JWT sem agregar regras de domínio.</td></tr>
+        <tr><td>Spring Security OAuth2 Resource Server</td><td>Validação de JWT no gateway e administrativo.</td><td>Integração padronizada com tokens OAuth2/OIDC do Keycloak.</td></tr>
+        <tr><td>Keycloak 26.0.7</td><td>Realm, login, grupos, roles e clients.</td><td>Provedor de identidade externo às regras de domínio.</td></tr>
+        <tr><td>RabbitMQ 3.13 Management</td><td>Eventos de domínio do administrativo.</td><td>Mensageria assíncrona e roteamento por exchange topic.</td></tr>
+        <tr><td>OpenAPI 3.0.3 / Springdoc 2.8.17</td><td>Contratos e Swagger UI.</td><td>Documenta e facilita exploração das APIs.</td></tr>
+        <tr><td>ModelMapper 3.2.1 / Lombok 1.18.48</td><td>Conversão DTO-entidade e redução de código repetitivo.</td><td>Auxilia mapeamento e compilação de boilerplate.</td></tr>
+        <tr><td>JUnit 5, Mockito, MockMvc, H2</td><td>Testes unitários e de integração.</td><td>Verificação de regras sem dependência obrigatória de bancos externos.</td></tr>
+        <tr><td>JaCoCo 0.8.14</td><td>Relatório e regra de cobertura de serviços administrativos.</td><td>Mede cobertura de linhas em teste no pacote configurado.</td></tr>
+        <tr><td>Testcontainers 1.21</td><td>Keycloak real em container nos testes de integração do administrativo.</td><td>Valida login, roles, audiência e Admin API contra a mesma imagem e realm do Compose.</td></tr>
+        <tr><td>GitHub Actions</td><td>Integração contínua (build e testes a cada pull request e push na <code>main</code>).</td><td>Impede que uma alteração quebre o build ou os testes sem ser percebida.</td></tr>
+        <tr><td>Docker e Docker Compose</td><td>Imagens multi-stage e ambiente integrado local.</td><td>Reprodutibilidade do empacotamento e orquestração de dependências.</td></tr>
+      </tbody>
+    </table>
+    <p>As versões acima são as declaradas nos manifests e no Compose analisados. Elas descrevem a configuração do projeto e não equivalem a recomendação automática de uso em produção; atualizações devem ser avaliadas e testadas de modo controlado.</p>
+  </section>
+
+  <section>
+    <h1 id="testes">11 TESTES E QUALIDADE</h1>
+    <h2>11.1 Estratégia de teste</h2>
+    <ul>
+      <li><strong>Unitários:</strong> testes de serviços e componentes com JUnit e Mockito, isolando repositórios e dependências.</li>
+      <li><strong>Integração HTTP:</strong> Spring Boot Test e MockMvc exercitam controladores, validações, autorização e persistência de teste.</li>
+      <li><strong>Segurança:</strong> testes do gateway e do RBAC cobrem validação de acesso e configuração de grupos.</li>
+      <li><strong>Contrato:</strong> testes verificam a validade/compatibilidade básica dos arquivos OpenAPI.</li>
+      <li><strong>Persistência de teste:</strong> H2 e perfis de teste substituem bancos externos; na maior parte dos testes, Keycloak e identidade são simulados.</li>
+      <li><strong>Integração com o Keycloak real:</strong> um teste sobe o Keycloak em container (Testcontainers), com a mesma imagem e o mesmo realm do Compose, e verifica login, roles do grupo, validação da audiência, criação/inativação/remoção de usuários, compensação no rollback, acesso de serviço consumidor por client credentials e a resposta 503 dentro do timeout com o Keycloak travado.</li>
+    </ul>
+    <h2>11.2 Build e cobertura</h2>
+    <p>O comando de validação do reactor é <code>.\mvnw.cmd clean verify</code> no Windows. O módulo administrativo configura JaCoCo e um limite mínimo de 70% de linhas cobertas para o pacote de serviços; o relatório é gerado em <code>ms-administrativo/target/site/jacoco/index.html</code>. A execução local de testes não exige iniciar o Compose, conforme configuração de teste dos módulos; o teste com Keycloak real precisa apenas do Docker em execução e é ignorado na ausência dele. O mesmo <code>verify</code> roda no GitHub Actions a cada pull request e a cada push na <code>main</code>.</p>
+    <h2>11.3 Critérios de manutenção</h2>
+    <p>Alterações devem manter contrato OpenAPI, validações, autorização, migração de banco e testes coerentes. Erros de integração devem permanecer explícitos. Dados sensíveis não devem ser incluídos em logs, mensagens de erro ou eventos sem necessidade e autorização. Migrações existentes não devem ser reescritas depois de aplicadas em banco persistente.</p>
+  </section>
+
+  <section class="chapter">
+    <h1 id="implantacao">12 IMPLANTAÇÃO E OPERAÇÃO LOCAL</h1>
+    <h2>12.1 Pré-requisitos</h2>
+    <ul>
+      <li>JDK 25 para compilação local.</li>
+      <li>Docker Desktop com Docker Compose v2 ativo.</li>
+      <li>Arquivo de ambiente local criado a partir de <code>.env.example</code>, com valores de exemplo substituídos.</li>
+    </ul>
+    <h2>12.2 Build e testes</h2>
+    <pre>.\mvnw.cmd clean verify</pre>
+    <h2>12.3 Inicialização do ambiente completo</h2>
+    <pre>docker compose up -d --build
+docker compose ps
+docker compose logs -f ms-administrativo</pre>
+    <h2>12.4 Endereços e portas locais</h2>
+    <table>
+      <thead><tr><th>Componente</th><th>Endereço/porta do host</th></tr></thead>
+      <tbody>
+        <tr><td>API Gateway</td><td><code>http://localhost:8080</code></td></tr>
+        <tr><td>ms-administrativo</td><td><code>http://localhost:8081</code></td></tr>
+        <tr><td>Keycloak</td><td><code>http://localhost:8180</code></td></tr>
+        <tr><td>PostgreSQL administrativo</td><td><code>localhost:5433</code></td></tr>
+        <tr><td>RabbitMQ AMQP / Management</td><td><code>localhost:5672</code> / <code>http://localhost:15672</code></td></tr>
+        <tr><td>Swagger administrativo</td><td><code>localhost:8081/swagger-ui.html</code></td></tr>
+      </tbody>
+    </table>
+    <h2>12.5 Encerramento e dados</h2>
+    <pre>docker compose down</pre>
+    <p>Esse comando para serviços e preserva volumes. O comando <code>docker compose down -v</code> também apaga os volumes nomeados e os dados persistidos; não deve ser usado como limpeza rotineira quando houver dados a preservar.</p>
+    <h2>12.6 Configuração sensível</h2>
+    <p>As credenciais e segredos são lidos de variáveis definidas no <code>.env</code> e no ambiente de execução. O arquivo real não deve ser commitado, compartilhado em documentação nem embutido em imagens. O realm do Keycloak é importado na primeira inicialização do volume; alteração de configuração não implica recriação automática de usuários em volume já existente.</p>
+  </section>
+
+  <section>
+    <h1 id="estado">13 ESTADO ATUAL, LIMITAÇÕES E EVOLUÇÃO</h1>
+    <table>
+      <thead><tr><th>Módulo</th><th>Situação no repositório</th></tr></thead>
+      <tbody>
+        <tr><td><code>common</code></td><td>Biblioteca compartilhada com código utilitário e tipos comuns.</td></tr>
+        <tr><td><code>api-gateway</code></td><td>Implementado; rota para o serviço administrativo e validação de token.</td></tr>
+        <tr><td><code>ms-administrativo</code></td><td>Serviço implementado com amplo domínio administrativo, contrato, migrações e testes, inclusive integração com o Keycloak real.</td></tr>
+      </tbody>
+    </table>
+    <p>Não há frontend, publicação externa, cloud deployment, manifests Kubernetes, monitoramento distribuído ou configuração de produção para o Keycloak no repositório analisado. A execução em Compose utiliza Keycloak em modo de desenvolvimento.</p>
+    <h2>13.1 Evoluções recomendadas</h2>
+    <ol>
+      <li>Adicionar testes de contrato com os serviços consumidores das rotas <code>/integracao</code>, para detectar mudanças incompatíveis antes de chegarem a eles.</li>
+      <li>Revisar segurança operacional para implantação: TLS, hostname público, gestão de segredos, perfis não-dev, backup, restore e rotação de credenciais.</li>
+      <li>Definir observabilidade, retenção de logs, métricas e alertas de dependências.</li>
+      <li>Complementar documentação com autores, curso, unidade curricular e orientador quando os dados institucionais forem confirmados.</li>
+    </ol>
+  </section>
+
+  <section>
+    <h1 id="conclusao">14 CONCLUSÃO</h1>
+    <p>O serviço administrativo do Clinical API demonstra uma base de backend para o domínio de clínica médica, com banco dedicado, acesso pelo gateway, identidade centralizada no Keycloak, contrato OpenAPI e eventos administrativos. O escopo inclui controles de acesso, integridade de cadastros, privacidade de dados pessoais, auditoria, regras temporais de custo e disponibilidade e rotas de integração para serviços consumidores.</p>
+    <p>A documentação delimita o que está implementado: não há frontend nem deployment produtivo. Essa delimitação torna o material verificável e útil para avaliação, operação local e evolução futura, sem atribuir ao serviço capacidades ainda não desenvolvidas.</p>
+    <p>Conclui-se que o serviço administrativo oferece uma implementação acadêmica tecnicamente estruturada, acompanhada de testes automatizados (inclusive contra o Keycloak real e em integração contínua), migrações, contrato e ambiente local. A continuidade deve priorizar os controles de operação antes de qualquer uso com dados reais ou disponibilização fora do ambiente de desenvolvimento.</p>
+  </section>
+
+  <section class="chapter references">
+    <h1 id="referencias">REFERÊNCIAS</h1>
+    <p>IMEPAC. <strong>Clinical API: repositório de código-fonte.</strong> Módulos Maven, configurações de aplicação, Docker Compose, migrações e testes. Material interno do projeto, consultado em 3 dez. 2026.</p>
+    <p>IMEPAC. <strong>Contrato OpenAPI do ms-administrativo.</strong> Arquivo <code>openapi-administrativo.yaml</code>, versão 1.1.0. Diretório <code>ms-administrativo/src/main/resources/static/contract</code>.</p>
+    <p>IMEPAC. <strong>README do módulo administrativo.</strong> Regras de negócio, entidades, RBAC, integração e publicação de eventos. Arquivo <code>ms-administrativo/README.md</code>.</p>
+    <p>IMEPAC. <strong>Diagrama de classes v4.</strong> PDF e fonte Draw.io. Diretório <code>ms-administrativo/docs</code>.</p>
+    <p>OPENAPI INITIATIVE. <strong>OpenAPI Specification, versão 3.0.3.</strong> Disponível em: <a href="https://spec.openapis.org/oas/v3.0.3">https://spec.openapis.org/oas/v3.0.3</a>. Acesso em: 30 nov. 2026.</p>
+    <p>SPRING. <strong>Spring Boot Reference Documentation.</strong> Disponível em: <a href="https://docs.spring.io/spring-boot/3.5/reference/">https://docs.spring.io/spring-boot/3.5/reference/</a>. Acesso em: 30 nov. 2026.</p>
+    <p>KEYCLOAK. <strong>Keycloak Documentation.</strong> Disponível em: <a href="https://www.keycloak.org/documentation">https://www.keycloak.org/documentation</a>. Acesso em: 30 nov. 2026.</p>
+  </section>
+</body>
+</html>
