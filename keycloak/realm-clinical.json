@@ -143,6 +143,35 @@
       ]
     },
     {
+      "clientId": "ms-atendimento",
+      "name": "ms-atendimento",
+      "description": "Chamadas do ms-atendimento ao ms-administrativo (client credentials): paciente, médico, procedimento e insumo",
+      "enabled": true,
+      "publicClient": false,
+      "clientAuthenticatorType": "client-secret",
+      "secret": "${KEYCLOAK_ATENDIMENTO_SECRET}",
+      "standardFlowEnabled": false,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": true,
+      "fullScopeAllowed": true,
+      "protocol": "openid-connect",
+      "protocolMappers": [
+        {
+          "name": "audiencia-ms-administrativo",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "consentRequired": false,
+          "config": {
+            "included.client.audience": "ms-administrativo",
+            "access.token.claim": "true",
+            "id.token.claim": "false",
+            "introspection.token.claim": "true"
+          }
+        }
+      ]
+    },
+    {
       "clientId": "clinical-web",
       "name": "Clinical (front e Swagger UI)",
       "description": "Client público com PKCE. Direct grant (senha) habilitado só para desenvolvimento",
@@ -223,6 +252,14 @@
           "SALA_CONSULTAR", "PROCEDIMENTO_CONSULTAR", "INSUMO_CONSULTAR", "INSUMO_GERENCIAR",
           "CUSTO_MEDICO_CONSULTAR", "DISPONIBILIDADE_CONSULTAR", "INTEGRACAO_CONSULTAR"
         ]
+      }
+    },
+    {
+      "username": "service-account-ms-atendimento",
+      "enabled": true,
+      "serviceAccountClientId": "ms-atendimento",
+      "clientRoles": {
+        "ms-administrativo": ["INTEGRACAO_CONSULTAR", "PROCEDIMENTO_CONSULTAR", "INSUMO_CONSULTAR"]
       }
     }
   ],

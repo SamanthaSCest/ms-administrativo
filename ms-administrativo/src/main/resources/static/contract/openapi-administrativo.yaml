@@ -25,8 +25,8 @@ info:
        http://localhost:8180/realms/clinical/protocol/openid-connect/token` e cole o `access_token` em `bearerAuth`.
     2. As rotas exigem o header `Authorization: Bearer <token do Keycloak>`. O token é validado pela assinatura,
        expiração, emissor (`iss`) e audiência: o `aud` precisa conter `ms-administrativo` (os clients
-       `clinical-web` e `ms-agendamento` já emitem assim). Sem token ou com token inválido, expirado ou emitido
-       para outro destino: **401**; sem a permissão exigida: **403** (ambos no formato `ProblemDetail`).
+       `clinical-web`, `ms-agendamento` e `ms-atendimento` já emitem assim). Sem token ou com token inválido,
+       expirado ou emitido para outro destino: **401**; sem a permissão exigida: **403** (ambos no formato `ProblemDetail`).
     3. Cadastro, detalhe, alteração e ativação de funcionários e médicos, e as rotas de `/usuarios/{id}` e
        `/grupos`, falam com o Keycloak na hora: se ele estiver fora do ar ou não responder no timeout, **503**
        sem gravar nada.
@@ -45,7 +45,8 @@ info:
     - `GET /auth/me` devolve `grupos` e `permissoes` do token, para o front montar menus e telas.
 
     Outros microserviços usam **client credentials** com o próprio client no Keycloak (ex.: `ms-agendamento`): a
-    service account tem leitura dos cadastros, `/integracao` e escrita em `/insumos`.
+    service account do `ms-agendamento` tem leitura dos cadastros, `/integracao` e escrita em `/insumos`; a do
+    `ms-atendimento` só lê `/integracao`, `/procedimentos` e `/insumos`.
 
     Grupos padrão (**G** = consulta e gerencia; **C** = só consulta):
 

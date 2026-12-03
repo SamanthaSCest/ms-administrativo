@@ -88,6 +88,7 @@ services:
       KEYCLOAK_CLINICAL_ADMIN_PASSWORD: ${KEYCLOAK_CLINICAL_ADMIN_PASSWORD:?defina KEYCLOAK_CLINICAL_ADMIN_PASSWORD no .env (modelo em .env.example)}
       KEYCLOAK_ADMINISTRATIVO_SECRET: ${KEYCLOAK_ADMINISTRATIVO_SECRET:?defina KEYCLOAK_ADMINISTRATIVO_SECRET no .env (modelo em .env.example)}
       KEYCLOAK_AGENDAMENTO_SECRET: ${KEYCLOAK_AGENDAMENTO_SECRET:?defina KEYCLOAK_AGENDAMENTO_SECRET no .env (modelo em .env.example)}
+      KEYCLOAK_ATENDIMENTO_SECRET: ${KEYCLOAK_ATENDIMENTO_SECRET:?defina KEYCLOAK_ATENDIMENTO_SECRET no .env (modelo em .env.example)}
       # Todo token sai com iss=http://localhost:8180/realms/clinical, mesmo quando pedido de dentro da rede do
       # compose (keycloak:8080): assim o mesmo token vale para quem chama de fora e para os serviços.
       KC_HOSTNAME: http://localhost:8180
