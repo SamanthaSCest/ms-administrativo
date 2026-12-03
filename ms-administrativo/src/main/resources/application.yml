@@ -1,5 +1,8 @@
 server:
   port: ${SERVER_PORT:8081}
+  # Atrás do api-gateway, usa os headers X-Forwarded-* que ele manda (inclusive X-Forwarded-Prefix: /administrativo),
+  # para o Swagger e os redirects montarem as URLs com o prefixo. Direto na 8081 nada muda (não há esses headers).
+  forward-headers-strategy: framework
 
 # ${VARIAVEL:padrão} = usa a variável de ambiente se existir (Docker), senão o valor padrão (execução local)
 spring:
