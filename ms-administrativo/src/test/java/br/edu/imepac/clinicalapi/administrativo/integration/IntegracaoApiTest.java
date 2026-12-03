@@ -2,6 +2,7 @@ package br.edu.imepac.clinicalapi.administrativo.integration;
 
 import br.edu.imepac.clinicalapi.administrativo.repositories.ConvenioRepository;
 import br.edu.imepac.clinicalapi.administrativo.repositories.EspecialidadeRepository;
+import br.edu.imepac.clinicalapi.administrativo.repositories.FuncionarioRepository;
 import br.edu.imepac.clinicalapi.administrativo.repositories.MedicoRepository;
 import br.edu.imepac.clinicalapi.administrativo.repositories.PacienteRepository;
 import br.edu.imepac.clinicalapi.administrativo.repositories.SalaRepository;
@@ -50,6 +51,8 @@ class IntegracaoApiTest {
     @Autowired
     private MedicoRepository medicoRepository;
     @Autowired
+    private FuncionarioRepository funcionarioRepository;
+    @Autowired
     private PacienteRepository pacienteRepository;
     @Autowired
     private EspecialidadeRepository especialidadeRepository;
@@ -68,8 +71,13 @@ class IntegracaoApiTest {
         pediatria = criar("/especialidades", "{\"nome\":\"Pediatria\"}");
     }
 
+    /**
+     * O banco H2 é o mesmo para todas as classes de teste: outra classe pode ter deixado um funcionário com um
+     * dos CPFs usados aqui, e o login (CPF) repetido daria 409 ao cadastrar o médico.
+     */
     @AfterEach
     void limpar() {
+        funcionarioRepository.deleteAll();
         medicoRepository.deleteAll();
         pacienteRepository.deleteAll();
         especialidadeRepository.deleteAll();
