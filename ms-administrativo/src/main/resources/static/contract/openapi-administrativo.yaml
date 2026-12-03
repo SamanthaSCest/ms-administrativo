@@ -23,8 +23,13 @@ info:
        Alternativa em desenvolvimento: pegue um token com
        `curl -d grant_type=password -d client_id=clinical-web -d username=admin -d password=<senha do admin>
        http://localhost:8180/realms/clinical/protocol/openid-connect/token` e cole o `access_token` em `bearerAuth`.
-    2. As rotas exigem o header `Authorization: Bearer <token do Keycloak>`. Sem token ou com token
-       inválido/expirado: **401**; sem a permissão exigida: **403** (ambos no formato `ProblemDetail`).
+    2. As rotas exigem o header `Authorization: Bearer <token do Keycloak>`. O token é validado pela assinatura,
+       expiração, emissor (`iss`) e audiência: o `aud` precisa conter `ms-administrativo` (os clients
+       `clinical-web` e `ms-agendamento` já emitem assim). Sem token ou com token inválido, expirado ou emitido
+       para outro destino: **401**; sem a permissão exigida: **403** (ambos no formato `ProblemDetail`).
+    3. Cadastro, detalhe, alteração e ativação de funcionários e médicos, e as rotas de `/usuarios/{id}` e
+       `/grupos`, falam com o Keycloak na hora: se ele estiver fora do ar ou não responder no timeout, **503**
+       sem gravar nada.
 
     ## Controle de acesso (RBAC)
 
@@ -157,6 +162,8 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+        '503':
+          $ref: '#/components/responses/KeycloakIndisponivel'
   /usuarios/{id}/status:
     parameters:
       - $ref: '#/components/parameters/Id'
@@ -190,6 +197,8 @@ paths:
           $ref: '#/components/responses/NotFound'
         '422':
           $ref: '#/components/responses/UnprocessableEntity'
+        '503':
+          $ref: '#/components/responses/KeycloakIndisponivel'
   /grupos:
     get:
       tags: [Grupos]
@@ -213,11 +222,7 @@ paths:
         '403':
           $ref: '#/components/responses/Forbidden'
         '503':
-          description: Keycloak indisponível
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/ProblemDetail'
+          $ref: '#/components/responses/KeycloakIndisponivel'
 
   /funcionarios:
     get:
@@ -285,6 +290,8 @@ paths:
           $ref: '#/components/responses/Conflict'
         '422':
           $ref: '#/components/responses/UnprocessableEntity'
+        '503':
+          $ref: '#/components/responses/KeycloakIndisponivel'
   /funcionarios/busca:
     post:
       tags: [Funcionários]
@@ -341,6 +348,8 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+        '503':
+          $ref: '#/components/responses/KeycloakIndisponivel'
     put:
       tags: [Funcionários]
       summary: Atualiza um funcionário
@@ -375,6 +384,8 @@ paths:
           $ref: '#/components/responses/Conflict'
         '422':
           $ref: '#/components/responses/UnprocessableEntity'
+        '503':
+          $ref: '#/components/responses/KeycloakIndisponivel'
     delete:
       tags: [Funcionários]
       summary: Remove um funcionário (e o seu usuário de acesso)
@@ -535,6 +546,8 @@ paths:
           $ref: '#/components/responses/Conflict'
         '422':
           $ref: '#/components/responses/UnprocessableEntity'
+        '503':
+          $ref: '#/components/responses/KeycloakIndisponivel'
 
   /medicos/busca:
     post:
@@ -592,6 +605,8 @@ paths:
                 $ref: '#/components/schemas/MedicoResponse'
         '404':
           $ref: '#/components/responses/NotFound'
+        '503':
+          $ref: '#/components/responses/KeycloakIndisponivel'
     put:
       tags: [Médicos]
       summary: Atualiza um médico
@@ -617,6 +632,8 @@ paths:
           $ref: '#/components/responses/Conflict'
         '422':
           $ref: '#/components/responses/UnprocessableEntity'
+        '503':
+          $ref: '#/components/responses/KeycloakIndisponivel'
     delete:
       tags: [Médicos]
       summary: Remove um médico
@@ -2053,6 +2070,8 @@ paths:
           $ref: '#/components/responses/NotFound'
         '422':
           $ref: '#/components/responses/UnprocessableEntity'
+        '503':
+          $ref: '#/components/responses/KeycloakIndisponivel'
 
 components:
   securitySchemes:
@@ -2151,13 +2170,22 @@ components:
           schema:
             $ref: '#/components/schemas/ProblemDetail'
     Unauthorized:
-      description: Não autenticado (token ausente, inválido ou expirado) ou credenciais inválidas no login
+      description: Não autenticado (token ausente, inválido, expirado ou emitido para outro destino, sem `ms-administrativo` no `aud`)
       content:
         application/problem+json:
           schema:
             $ref: '#/components/schemas/ProblemDetail'
     Forbidden:
       description: Autenticado, mas sem a permissão exigida por esta operação
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetail'
+    KeycloakIndisponivel:
+      description: |
+        Keycloak indisponível ou sem responder dentro do timeout (`keycloak.connect-timeout`, 2 s, e
+        `keycloak.read-timeout`, 5 s, por padrão). A operação consulta ou altera o usuário no Keycloak na hora; nada
+        é gravado no banco. Pode tentar de novo.
       content:
         application/problem+json:
           schema:
